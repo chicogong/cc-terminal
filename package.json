@@ -3,13 +3,20 @@
   "displayName": "Claude Code Terminal",
   "description": "A Claude Code terminal (e.g. the old version of the Claude Code extension)",
   "version": "0.0.1",
+  "publisher": "cc-terminal",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/orta/cc-terminal.git"
+  },
   "engines": {
     "vscode": "^1.104.0"
   },
   "categories": [
     "Other"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
@@ -40,6 +47,16 @@
           "group": "navigation"
         }
       ]
+    },
+    "configuration": {
+      "title": "Claude Code Terminal",
+      "properties": {
+        "cc-terminal.command": {
+          "type": "string",
+          "default": "claude",
+          "description": "Command to execute when opening Claude terminal"
+        }
+      }
     }
   },
   "scripts": {

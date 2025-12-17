@@ -2,8 +2,6 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from "vscode";
 
-let claudeTerminal: vscode.Terminal | undefined;
-
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 export function activate(context: vscode.ExtensionContext) {
@@ -28,30 +26,23 @@ export function activate(context: vscode.ExtensionContext) {
   const openClaudeCommand = vscode.commands.registerCommand(
     "cc-terminal.openClaude",
     () => {
-      // Check if terminal exists and is still open
-      if (!claudeTerminal) {
-        claudeTerminal = vscode.window.createTerminal({
-          name: "Claude Code",
-          location: {
-            viewColumn: vscode.ViewColumn.Beside,
-            preserveFocus: false
-          },
-          iconPath: vscode.Uri.joinPath(context.extensionUri, 'icons', 'claude.svg'),
-        });
-      }
+      // Get configured command
+      const config = vscode.workspace.getConfiguration('cc-terminal');
+      const command = config.get<string>('command', 'claude');
 
-      claudeTerminal.show();
-      claudeTerminal.sendText("claude");
+      // Always create new terminal in editor column 2 (right side)
+      const terminal = vscode.window.createTerminal({
+        name: "Claude Code",
+        location: {
+          viewColumn: vscode.ViewColumn.Two,
+          preserveFocus: false
+        } as vscode.TerminalEditorLocationOptions,
+        iconPath: vscode.Uri.joinPath(context.extensionUri, 'icons', 'claude.svg'),
+      });
+
+      terminal.show();
+      terminal.sendText(command);
     }
-  );
-
-  // Clean up terminal reference when it's closed
-  context.subscriptions.push(
-    vscode.window.onDidCloseTerminal((terminal) => {
-      if (terminal === claudeTerminal) {
-        claudeTerminal = undefined;
-      }
-    })
   );
 
   context.subscriptions.push(disposable, openClaudeCommand);
